@@ -158,27 +158,23 @@ class CredentialDaemonProfileTest {
     }
 
     @Test
-    fun testCredentialsFileValueIgnored() = runTest {
+    fun testCredentialsFileOnly() = runTest {
         FakeCredentialDaemon().use { daemon ->
             val env = env(
                 daemon,
-                """
-                [default]
-                aws_access_key_id = AKIDCONFIG
-                aws_secret_access_key = secret
-                """,
-                credentials = """
-                [default]
-                credential_daemon = dev
-                """,
+                "[profile dev]\nregion = us-east-1",
+                credentials = "[dev]\ncredential_daemon = dev",
+                extra = mapOf("AWS_PROFILE" to "dev"),
             )
-            assertEquals("AKIDCONFIG", ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve().accessKeyId)
-            assertEquals(0, daemon.requests.size)
+            DefaultChainCredentialsProvider(platformProvider = fakePlatform(env), region = "us-east-1").use { provider ->
+                assertEquals("ASIADAEMON", provider.resolve().accessKeyId)
+            }
+            assertEquals("dev", requestedCredential(daemon))
         }
     }
 
     @Test
-    fun testCredentialsFileDoesNotOverrideConfig() = runTest {
+    fun testCredentialsFileOverridesConfig() = runTest {
         FakeCredentialDaemon().use { daemon ->
             val env = env(
                 daemon,
@@ -186,7 +182,7 @@ class CredentialDaemonProfileTest {
                 credentials = "[default]\ncredential_daemon = from-credentials",
             )
             assertEquals("ASIADAEMON", ProfileCredentialsProvider(platformProvider = fakePlatform(env)).resolve().accessKeyId)
-            assertEquals("from-config", requestedCredential(daemon))
+            assertEquals("from-credentials", requestedCredential(daemon))
         }
     }
 

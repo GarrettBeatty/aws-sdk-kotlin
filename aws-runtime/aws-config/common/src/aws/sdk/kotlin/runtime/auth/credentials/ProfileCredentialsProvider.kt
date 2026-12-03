@@ -74,8 +74,8 @@ import kotlin.coroutines.coroutineContext
  * [default]
  * credential_daemon = my-credential
  * ```
- * `credential_daemon` is only read from the config file. A profile that sets it gets its credentials only from
- * the credential daemon (see [CredentialDaemonCredentialsProvider]).
+ * `credential_daemon` is read from both the config file and the credentials file, like other profile properties.
+ * A profile that sets it gets its credentials only from the credential daemon (see [CredentialDaemonCredentialsProvider]).
  *
  * Other more complex configurations are possible. See the [Configuration and credential file settings](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html)
  * documentation provided by the AWS CLI.
